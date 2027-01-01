@@ -3,7 +3,7 @@
 <title>שומע אקורדים: האקורדים של כל שיר, תוך כדי האזנה</title>
 <meta name="description" content="מנגנים שיר, והאתר מקשיב וכותב את האקורדים לפי תיבות. חינם, בעברית, בלי הרשמה ובלי התקנה.">
 <meta property="og:title" content="שומע אקורדים"><meta property="og:description" content="מנגנים שיר, והאתר כותב את האקורדים."><meta property="og:locale" content="he_IL">
-<meta name="theme-color" content="#8c1c2f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head>
+<meta name="theme-color" content="#8c1c2f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?2"></head>
 <body>
 <header>
 <h1>מה האקורדים של השיר?</h1><p>מנגנים אותו ליד המכשיר, והאקורדים נכתבים לבד.</p>
@@ -16,17 +16,18 @@
 <section class="yt"><h2>יש לך קישור מיוטיוב?</h2>
 <div class="link"><input id="url" type="url" placeholder="https://youtube.com/..." aria-label="קישור ליוטיוב"><button id="open" class="main">פתיחת השיר כאן</button></div>
 <div id="ytbox" hidden><div id="frame"></div><div id="strip" hidden><b id="now"></b><span id="next"></span></div>
-<div class="row" id="deskrow"><button id="tab" class="main">זיהוי האקורדים</button><span class="note">הדפדפן יבקש לשתף את הלשונית הזו. מאשרים, והשיר מתחיל.</span></div></div>
-<div id="phone" hidden><ol><li>מפעילים הקלטת מסך, כשהמיקרופון של ההקלטה כבוי.</li><li>מנגנים את השיר מההתחלה ועוצרים את ההקלטה.</li><li>חוזרים לכאן ובוחרים את ההקלטה.</li></ol><label class="btn main" for="file">בחירת ההקלטה</label></div></section>
-<h2 id="res">הצ'ארט</h2>
+<div id="ytlive"></div>
+<div class="row" id="deskrow"><button id="tab" class="main">הצג אקורדים</button><span class="note">הדפדפן יבקש לשתף את הלשונית הזו. מאשרים, והשיר מתחיל.</span></div></div>
+<div id="phone" hidden><button id="ytmic" class="main">הצג אקורדים</button><p class="note">מאשרים מיקרופון ומגבירים את הרמקול, בלי אוזניות. הטלפון מקשיב לשיר בזמן שהוא מתנגן כאן.</p><details><summary>לא עבד? אפשר עם הקלטת מסך</summary><ol><li>מפעילים הקלטת מסך, כשהמיקרופון של ההקלטה כבוי.</li><li>מנגנים את השיר מההתחלה ועוצרים את ההקלטה.</li><li>חוזרים לכאן ובוחרים את ההקלטה.</li></ol><label class="btn" for="file">בחירת ההקלטה</label></details></div></section>
+<div id="sheet"><h2 id="res">הצ'ארט</h2>
 <input id="title" aria-label="שם השיר" placeholder="שם השיר">
 <p class="facts"><span>סולם <b id="key" dir="ltr"></b></span><span>קצב <b id="bpm"></b></span><span id="demo">כך נראה צ'ארט מוכן</span></p>
 <div class="row tools"><span class="grp"><button id="down" aria-label="חצי טון למטה">−</button><output id="tr">0</output><button id="up" aria-label="חצי טון למעלה">+</button>טון</span><button id="save" class="main">שמירה</button><button id="share">שיתוף</button><button id="print">הדפסה</button></div>
 <details id="fix"><summary>משהו לא מדויק? כיוון הזיהוי</summary><div class="row"><select id="detail" aria-label="רמת פירוט"><option value="0">מז'ור ומינור</option><option value="1">כולל ספטימות</option></select><select id="meterSel" aria-label="משקל"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option></select><button id="shift">הזזת תחילת התיבה</button><button id="half">קצב ½</button><button id="dbl">קצב ×2</button></div></details>
 <audio id="player" controls hidden></audio><div id="chart"></div>
-<div class="row"><button id="undo" hidden>ביטול העריכה</button></div><p class="note">לחיצה על תיבה מתקנת אותה. הזיהוי אוטומטי ויכול לטעות.</p>
+<div class="row"><button id="undo" hidden>ביטול העריכה</button></div><p class="note">לחיצה על תיבה מתקנת אותה. הזיהוי אוטומטי ויכול לטעות.</p></div>
 <section class="lib" id="lib" hidden><h2>השירים שלי</h2><p class="note">נשמרים במכשיר הזה בלבד.</p><ul id="songs"></ul></section>
 </main>
 <footer><p>השמע מנותח במכשיר שלך ולא נשלח לשום מקום. <a href="privacy.html">פרטיות ותנאי שימוש</a></p></footer>
 <dialog id="dlg"><form method="dialog"><label for="edit">אקורדים בתיבה, עם רווח ביניהם</label><input id="edit" autocomplete="off" spellcheck="false"><div class="row"><button value="ok" class="main">אישור</button><button value="no">ביטול</button><button value="seek" id="seek">ניגון מכאן</button></div></form></dialog>
-<script src="engine.js"></script><script src="app.js"></script></body></html>
+<script src="engine.js?2"></script><script src="app.js?2"></script></body></html>

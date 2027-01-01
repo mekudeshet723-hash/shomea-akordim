@@ -7,11 +7,12 @@ let song=demo,ex=null,opt,live=null,hist=[],editing=-1,lib=[],busy=false,fileURL
 const newOpt=()=>({detail:+$('detail').value,meter:+$('meterSel').value,shift:0,scale:1});opt=newOpt();
 try{lib=JSON.parse(localStorage.getItem(STORE)||'[]')}catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(lib));return true}catch{return false}};
+const place=y=>{(y?$('ytlive'):document.querySelector('header')).append($('live'),$('msg'))};
 const say=t=>$('msg').textContent=t;
 const fl=()=>flats((song.key%12+song.tr+12)%12+(song.key>=12?12:0)),shown=c=>transpose(c,song.tr,fl());
 const keyName=()=>(fl()?FLAT:SHARP)[(song.key%12+song.tr+12)%12]+(song.key>=12?'m':'');
 function draw(){
-  $('tr').value=song.tr>0?'+'+song.tr:song.tr;$('key').textContent=keyName();$('bpm').textContent=song.bpm||'';$('demo').hidden=!song.demo;
+  $('tr').value=song.tr>0?'+'+song.tr:song.tr;$('key').textContent=keyName();$('bpm').textContent=song.bpm||'';$('demo').hidden=!song.demo;$('sheet').hidden=!!song.demo&&!$('ytbox').hidden;
   $('title').hidden=$('save').hidden=$('share').hidden=$('print').hidden=!!song.demo;$('fix').hidden=!ex||!!live;$('undo').hidden=!hist.length;
   $('chart').replaceChildren(...song.bars.map((b,i)=>{const e=document.createElement('button'),same=i%4&&b.c&&b.c===song.bars[i-1].c,parts=same?['%']:b.c?shown(b.c).split(/\s+/):['–'];
     for(const p of parts){const s=document.createElement('span');s.textContent=p;if(same)s.className='rep';e.append(s)}if(parts.length>1)e.className='many';
@@ -23,14 +24,14 @@ function clearAudio(){const p=$('player');p.pause();p.removeAttribute('src');p.h
 function refresh(){const r=ex&&analyze(ex,opt);if(!r?.bars.length)return false;for(const b of r.bars)b.t=conv(b.t);for(const m of r.marks)m.t=conv(m.t);Object.assign(song,r);hist=[];draw();return true}
 function fresh(t){song={title:t||'',tr:0,key:0,bpm:0,bars:[],marks:[]};opt=newOpt();hist=[];conv=t=>t;ytSong=false;$('title').value=song.title;clearAudio()}
 function back(){ex=null;song=structuredClone(demo);hist=[];draw()}
-function ui(on){$('mic').hidden=$('alt').hidden=on;$('live').hidden=!on;$('tab').disabled=$('open').disabled=on;$('big').textContent='…';$('meter').firstChild.style.width=0}
+function ui(on){$('mic').hidden=$('alt').hidden=on;$('live').hidden=!on;$('tab').disabled=$('ytmic').disabled=$('open').disabled=on;$('big').textContent='…';$('meter').firstChild.style.width=0}
 
 async function listen(kind){
-  if(live||busy)return;busy=true;const ctx=new AudioContext();ctx.resume();let stream,wake;const clean={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  if(live||busy)return;place(kind!=='mic');busy=true;const ctx=new AudioContext();ctx.resume();let stream,wake;const clean={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
   try{stream=kind==='tab'?await navigator.mediaDevices.getDisplayMedia({video:true,audio:{...clean,suppressLocalAudioPlayback:false},preferCurrentTab:true,selfBrowserSurface:'include'}):await navigator.mediaDevices.getUserMedia({audio:clean})}
   catch{busy=false;ctx.close();say(kind==='tab'?'השיתוף בוטל. לוחצים שוב ומאשרים שיתוף של הלשונית עם השמע.':'אין גישה למיקרופון. מאשרים אותה בהגדרות הדפדפן לאתר הזה ולוחצים שוב.');return}
   if(!stream.getAudioTracks().length){busy=false;ctx.close();stream.getTracks().forEach(t=>t.stop());say('הלשונית שותפה בלי שמע. לוחצים שוב ומסמנים שיתוף שמע.');return}
-  busy=false;await ctx.resume();const fromYT=kind==='tab';fresh('');const x=ex=new Extractor(ctx.sampleRate),pts=[],src=ctx.createMediaStreamSource(stream),pr=ctx.createScriptProcessor(4096,2,1);let heard=false,seen=0;
+  busy=false;await ctx.resume();const fromYT=kind!=='mic';fresh('');const x=ex=new Extractor(ctx.sampleRate),pts=[],src=ctx.createMediaStreamSource(stream),pr=ctx.createScriptProcessor(4096,2,1);let heard=false,seen=0;
   if(fromYT){ytSong=true;conv=t=>{let near=pts.filter(p=>Math.abs(p[0]-t)<3);if(!near.length)near=pts;if(!near.length)return t;const d=near.map(p=>p[1]-p[0]).sort((a,b)=>a-b);return Math.max(0,t+d[d.length>>1])}}
   pr.onaudioprocess=e=>{const a=e.inputBuffer.getChannelData(0),b=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):a,m=new Float32Array(a.length);let p=0;for(let i=0;i<m.length;i++){m[i]=(a[i]+b[i])/2;p=Math.max(p,Math.abs(m[i]))}
     if(fromYT){const s=yt.getPlayerState();if(s===0&&pts.length){live?.stop();return}if(s!==1||!(yt.getCurrentTime()>0))return;pts.push([(x.total+m.length)/x.sr,yt.getCurrentTime()])}
@@ -40,11 +41,11 @@ async function listen(kind){
   src.connect(pr);pr.connect(ctx.destination);navigator.wakeLock?.request('screen').then(w=>{if(live)wake=w;else w.release()},()=>{});
   live={stop(){live=null;pr.onaudioprocess=null;pr.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close();wake?.release();x.finish();ui(false);
     if(refresh()){say('הצ\'ארט מוכן.');$(ytSong?'strip':'res').scrollIntoView({block:'center'})}else{back();say('לא נקלטה מספיק מוזיקה. מקרבים את המכשיר לרמקול ומנסים שוב.')}}};
-  stream.getTracks().forEach(t=>t.onended=()=>live?.stop());ui(true);draw();say(fromYT?'השיר מתחיל. הזיהוי נעצר לבד בסוף.':'אפשר להפעיל את השיר. בסופו לוחצים על סיום.');
+  stream.getTracks().forEach(t=>t.onended=()=>live?.stop());ui(true);draw();say(kind==='ytmic'?'אם השיר לא מתחיל לבד, לוחצים על ניגון בסרטון.':fromYT?'השיר מתחיל. הזיהוי נעצר לבד בסוף.':'אפשר להפעיל את השיר. בסופו לוחצים על סיום.');
   if(fromYT){yt.seekTo(0,true);yt.playVideo()}
 }
 async function load(f){
-  busy=true;ui(true);$('stop').hidden=true;say('פותח את הקובץ.');const ctx=new AudioContext();
+  place(!$('ytbox').hidden);  busy=true;ui(true);$('stop').hidden=true;say('פותח את הקובץ.');const ctx=new AudioContext();
   try{const au=await ctx.decodeAudioData(await f.arrayBuffer()),a=au.getChannelData(0),b=au.numberOfChannels>1?au.getChannelData(1):a,x=new Extractor(au.sampleRate),n=au.sampleRate*3;
     for(let i=0;i<a.length;i+=n){const m=new Float32Array(Math.min(n,a.length-i));for(let j=0;j<m.length;j++)m[j]=(a[i+j]+b[i+j])/2;x.push(m);const pc=Math.round(100*Math.min(1,(i+n)/a.length));$('meter').firstChild.style.width=pc+'%';say(`מנתח, ${pc}%`);await new Promise(r=>setTimeout(r))}
     x.finish();fresh(f.type.startsWith('audio')?f.name.replace(/\.\w+$/,''):'');ex=x;
@@ -54,13 +55,13 @@ async function load(f){
 // YouTube player inside the page
 function videoId(s){try{const u=new URL(s.trim()),h=u.hostname.replace(/^(www|m|music)\./,'');const id=h==='youtu.be'?u.pathname.slice(1).split('/')[0]:h==='youtube.com'?(u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1]):'';return /^[\w-]{6,20}$/.test(id||'')?id:''}catch{return ''}}
 let api;const ytAPI=()=>api??=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;no()};document.head.append(s)});
-$('open').onclick=async()=>{if(live||busy)return;const id=videoId($('url').value);if(!id){say('צריך קישור של סרטון מיוטיוב.');$('msg').scrollIntoView({block:'center'});return}
-  $('ytbox').hidden=false;$('deskrow').hidden=!CANTAB;$('phone').hidden=CANTAB;$('strip').hidden=true;$('tab').disabled=true;ytSong=false;
+$('open').onclick=async()=>{if(live||busy)return;const id=videoId($('url').value);place(!!id);if(!id){say('צריך קישור של סרטון מיוטיוב.');$('msg').scrollIntoView({block:'center'});return}
+  $('ytbox').hidden=false;$('deskrow').hidden=!CANTAB;$('phone').hidden=CANTAB;$('strip').hidden=true;$('tab').disabled=$('ytmic').disabled=true;ytSong=false;say('');if(!song.demo)back();else draw();
   try{await ytAPI();yt?.destroy?.();const d=document.createElement('div');$('frame').replaceChildren(d);ytId=id;
-    yt=new YT.Player(d,{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{$('tab').disabled=false},onError:()=>say('בעל הסרטון לא מאפשר לנגן אותו באתרים אחרים. אפשר לנגן אותו ביוטיוב וללחוץ על להקשיב לשיר.')}})
+    yt=new YT.Player(d,{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{$('tab').disabled=$('ytmic').disabled=false},onError:()=>say('בעל הסרטון לא מאפשר לנגן אותו באתרים אחרים. אפשר לנגן אותו ביוטיוב וללחוץ על להקשיב לשיר.')}})
   }catch{say('הנגן של יוטיוב לא נטען. בודקים את החיבור ומנסים שוב.')}};
 $('url').onkeydown=e=>{if(e.key==='Enter')$('open').click()};
-$('mic').onclick=()=>listen('mic');$('tab').onclick=()=>listen('tab');$('stop').onclick=()=>live?.stop();
+$('mic').onclick=()=>listen('mic');$('tab').onclick=()=>listen('tab');$('ytmic').onclick=()=>listen('ytmic');$('stop').onclick=()=>live?.stop();
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&!live&&!busy)load(f)};
 $('title').oninput=()=>song.title=$('title').value;
 const tr=d=>{song.tr=(song.tr+d+17)%12-5;draw()};$('up').onclick=()=>tr(1);$('down').onclick=()=>tr(-1);

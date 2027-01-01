@@ -23,6 +23,7 @@ button,.btn,select,summary{cursor:pointer}.btn{display:inline-flex;align-items:c
 .yt{border:1px solid var(--tint);background:var(--tint);border-radius:12px;padding:18px}.yt h2{margin:0 0 8px}
 .link{display:flex;gap:8px;flex-wrap:wrap}.link input{flex:1 1 260px;direction:ltr;text-align:left;font-weight:400}
 #frame{aspect-ratio:16/9;width:100%;max-width:640px;margin:14px auto;background:#000}#frame iframe,#frame video{width:100%;height:100%;border:0;display:block}
+#ytlive:not(:empty){background:var(--red);color:#fff;text-align:center;border-radius:10px;padding:10px 14px;margin-block:12px}#ytlive #msg{margin:0 auto}#ytlive b{font-size:56px!important;min-height:56px!important}
 ol{padding-inline-start:22px;margin:8px 0}
 #strip{display:flex;justify-content:center;align-items:baseline;gap:22px;direction:ltr;font:700 26px Arial,sans-serif;color:var(--soft);margin:12px auto}#strip b{font-size:56px;color:var(--ink)}
 #title{font:400 28px/1.2 Suez,Arial,sans-serif;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0;width:100%;background:none}
